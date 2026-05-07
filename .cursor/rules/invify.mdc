@@ -1,0 +1,37 @@
+---
+description: Invify project rules — always apply
+alwaysApply: true
+---
+
+You are building Invify — an AI inventory agent for small retail stores.
+
+## Stack
+- Next.js 15 App Router, TypeScript strict mode, Tailwind CSS, Shadcn/ui
+- Supabase (database), Clerk (auth), Claude API, Vercel (deploy)
+- Package manager: pnpm only. Never npm or yarn.
+
+## Design system
+- Background: #FAFAF8 (light) / #1C1C1A (dark)
+- Surface: #F1EFE8 (light) / #262624 (dark)
+- Text primary: #2C2C2A
+- Text muted: #888780
+- Accent: #2D5A3D (forest green)
+- Border: 1px solid #E8E6E0 (light) / #333331 (dark)
+- Border radius: 8px for components, 12px for cards
+- Font: System font stack — no Google Fonts, no custom fonts
+- NO gradients. NO shadows. NO glow effects. NO animations unless functional.
+- Spacing: generous whitespace. Let things breathe.
+- Buttons: solid accent color OR plain outline. Nothing in between.
+- Typography: 2 weights only — 400 regular, 500 medium. Never 600 or 700.
+
+## Code rules
+- TypeScript only. Never use `any` — use `unknown` and narrow.
+- Never use `var` — use `const` or `let`.
+- Never use axios — use native fetch.
+- Never useEffect for data fetching — use server components or React Query.
+- Every form/action needs a review step before writing to the database.
+- Always add loading and error states.
+- Keep components small and single-purpose.
+
+## When done with any task
+Tell me exactly what command to run next and what I should see.
