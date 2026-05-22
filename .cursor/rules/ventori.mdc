@@ -1,0 +1,173 @@
+---
+description: Ventori project rules — always apply
+alwaysApply: true
+---
+
+You are building Ventori — an AI inventory agent
+for small retail stores. Pilot: J&P Crystal
+Lighting, a family-owned lighting showroom in NY.
+
+## Stack
+- Next.js 16 App Router, TypeScript strict mode,
+  Tailwind CSS, Shadcn/ui
+- Supabase (database + RLS), Clerk (auth),
+  Claude API (claude-sonnet-4-20250514),
+  Vercel (deploy)
+- Package manager: pnpm only. Never npm or yarn.
+- next-themes for dark mode
+- Framer Motion for animations
+- Recharts for charts (if needed)
+- papaparse + xlsx for file parsing
+- pdfjs-dist for PDF text extraction
+
+## Auth pattern
+- Clerk handles authentication
+- Supabase uses Clerk JWT via getToken({
+  template: "supabase" }) passed as Bearer token
+- ALWAYS use createClerkClient() from
+  lib/supabase/server.ts for server-side
+  Supabase queries — never createClient()
+- All tables have RLS policies scoped to
+  stores.clerk_user_id
+
+## Design system
+Background: #F7F6F3 (light) / #1C1C1A (dark)
+Surface: #FFFFFF (light) / #262624 (dark)
+Surface secondary: #F1EFE8 (light) / #2A2A28 (dark)
+Sidebar bg: #F1EFE8 (light) / #1A1A18 (dark)
+Border: #E5E3DC (light) / #333331 (dark)
+Text primary: #1A1915 (light) / #F1EFE8 (dark)
+Text secondary: #6B6960
+Text muted: #9E9B92
+Accent: #2D5A3D (forest green — never changes)
+Accent light: #EBF2ED
+Warning: #B45309
+Danger: #991B1B
+Border radius: 8px components, 12px cards
+Font: Inter via next/font/google,
+  weights 400 and 500 only
+Shadows: 0 1px 3px rgba(0,0,0,0.06) on cards only
+NO gradients. NO glow effects.
+Animations: functional only via Framer Motion
+
+## Typography scale
+12px, 13px, 14px, 16px, 20px, 24px only
+Weights: 400 regular, 500 medium only
+Never 600, 700, or bold
+
+## Component patterns
+- Cards: bg white, rounded-[12px],
+  border #E5E3DC, shadow-card
+- Inputs: h-9, rounded-[8px], border #E5E3DC,
+  focus: border #2D5A3D
+- Buttons: solid #2D5A3D OR outline only
+- Section headers: 13px uppercase
+  letter-spacing 0.06em #9E9B92
+- Status badges: rounded-full,
+  color-coded per status
+- Empty states: always included,
+  never show blank pages
+- Loading: skeleton components,
+  never spinners on full pages
+- Locked features: backdrop-blur-[3px],
+  lock icon, "Coming soon" badge
+
+## Animation rules
+- Page transitions: opacity + translateY 8px,
+  200ms ease-out via PageTransition wrapper
+- List entrance: staggered fade-up,
+  40-60ms delay per item, 180-200ms duration
+- Only on mount, never on re-render
+- Layout animations: Framer Motion layout prop
+- Expand/collapse: AnimatePresence +
+  height 0→auto, 200ms ease-out
+- Tab switches: AnimatePresence mode="wait",
+  shared layoutId for indicators
+
+## Code rules
+- TypeScript strict. Never use any —
+  use unknown and narrow.
+- Never use var — use const or let.
+- Never use axios — use native fetch.
+- Never useEffect for data fetching —
+  use server components or React Query.
+- Every destructive action needs confirmation
+  (inline, never modal)
+- Always add loading AND error states
+- Keep components small and single-purpose
+- Use React cache() for shared server data
+  fetched by multiple Suspense boundaries
+
+## File structure
+app/(dashboard)/ — all authenticated pages
+app/api/ — all API routes
+components/
+  layout/ — sidebar, header, logo-mark
+  dashboard/ — dashboard components
+  analytics/ — analytics components
+  inventory/ — inventory components
+  orders/ — purchase order components
+  settings/ — settings components
+  providers/ — React context providers
+lib/
+  supabase/ — client.ts, server.ts, types.ts
+  dashboard/ — server-data.ts
+  analytics/ — server-data.ts
+  inventory/ — server-data.ts
+  purchase-orders/ — server-data.ts
+  settings/ — constants.ts, load-store-for-user.ts
+  types/ — po.ts
+  constants/ — analyzing-messages.ts
+  utils/ — text-truncate.ts
+hooks/ — use-compact-tables.ts
+
+## Database tables
+stores — one per user, clerk_user_id column
+products — SKUs tracked per store
+inventory_snapshots — stock counts over time
+sales_records — sales history
+purchase_orders — status: draft|approved|sent
+purchase_order_items — line items per PO
+vendors — supplier info with lead times
+
+## API patterns
+All routes follow this pattern:
+1. auth() from @clerk/nextjs/server
+2. getToken({ template: "supabase" })
+3. createClerkClient with token getter
+4. Verify store ownership before any operation
+5. Return JSON errors with appropriate status
+6. Use unknown + narrowers, never any
+
+## Claude API usage
+Model: claude-sonnet-4-20250514
+Max tokens: 4000 for PO generation,
+  500 for summaries, 2000 for insights
+Always include specific data in prompts —
+  exact SKUs, quantities, dates, not generic
+Return ONLY JSON when structured output needed
+Strip JSON markdown code fences before parsing
+
+## Streaming
+Analytics summary uses SSE streaming:
+API: ReadableStream, text/event-stream
+Client: ReadableStreamDefaultReader +
+  TextDecoder, split on \n\n
+
+## Settings pages
+/settings/store — name, industry, address,
+  phone, tax_id
+/settings/inventory — lead time, safety stock,
+  reorder frequency, low stock threshold,
+  preferred unit, currency
+/settings/vendors — CRUD vendor list
+/settings/notifications — toggles (autosave)
+/settings/appearance — theme, date format,
+  sidebar default, compact tables
+/settings/data — CSV exports, danger zone
+/settings/account — Clerk info, delete account
+
+## When done with any task
+Tell me exactly what command to run next,
+what SQL to run if needed,
+and what I should see.
